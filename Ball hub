@@ -1,0 +1,113 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI SETUP
+local gui = Instance.new("ScreenGui")
+gui.Name = "BallHogHub"
+gui.ResetOnSpawn = false
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Main Frame
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 280, 0, 420)
+main.Position = UDim2.new(0.5, -140, 0.5, -210)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+main.BorderSizePixel = 0
+main.Active = true 
+
+-- UIDragDetector (Mobile & PC Draggable)
+local dragDetector = Instance.new("UIDragDetector", main)
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 15)
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 3
+stroke.Color = Color3.fromRGB(255, 110, 20)
+
+-- Title
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 60)
+title.BackgroundTransparency = 1
+title.Text = "🏀 BALLHOG HUB"
+title.Font = Enum.Font.FredokaOne
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 26
+
+-- Scrolling Container
+local scroll = Instance.new("ScrollingFrame", main)
+scroll.Size = UDim2.new(1, -20, 1, -80)
+scroll.Position = UDim2.new(0, 10, 0, 70)
+scroll.BackgroundTransparency = 1
+scroll.CanvasSize = UDim2.new(0, 0, 0, 450)
+scroll.ScrollBarThickness = 2
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0, 10)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function makeBtn(txt, callback)
+    local b = Instance.new("TextButton", scroll)
+    b.Size = UDim2.new(0, 220, 0, 45)
+    b.Text = txt
+    b.Font = Enum.Font.FredokaOne
+    b.TextSize = 18
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.BackgroundColor3 = Color3.fromRGB(255, 90, 0)
+    b.AutoButtonColor = true
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(callback)
+end
+
+--- FEATURES ---
+
+-- 1. SPEED
+makeBtn("Speed: 29.5", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = 29.5
+    end
+end)
+
+-- 2. HIGH JUMP
+makeBtn("High Jump (100)", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.UseJumpPower = true 
+        char.Humanoid.JumpPower = 100
+    end
+end)
+
+-- 3. SUPER LOW GRAVITY (Now set to 25)
+makeBtn("Super Low Grav", function()
+    Workspace.Gravity = 25
+end)
+
+-- 4. RESET ALL (Gravity & Movement)
+makeBtn("Reset All", function()
+    Workspace.Gravity = 196.2
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = 16
+        char.Humanoid.JumpPower = 50
+    end
+end)
+
+-- 5. ESP
+makeBtn("Refresh ESP", function()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character then
+            if p.Character:FindFirstChild("BallHogGlow") then 
+                p.Character.BallHogGlow:Destroy() 
+            end
+            local h = Instance.new("Highlight", p.Character)
+            h.Name = "BallHogGlow"
+            h.FillColor = Color3.fromRGB(255, 120, 0)
+            h.OutlineColor = Color3.fromRGB(255, 255, 255)
+        end
+    end
+end)
+
+-- 6. DESTROY
+makeBtn("Destroy Menu", function()
+    gui:Destroy()
+end)
